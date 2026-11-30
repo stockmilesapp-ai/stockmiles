@@ -1,12 +1,15 @@
 import type { HealthResponse } from '@stockmiles/shared';
-import Fastify from 'fastify';
+import Fastify, { type FastifyError } from 'fastify';
+import type { JWTVerifyGetKey } from 'jose';
+import { googleKeys } from './auth/google.ts';
+import { authRoutes } from './auth/routes.ts';
 import type { Config } from './config.ts';
-import { createPool } from './db/client.ts';
+import { createDb, createPool } from './db/client.ts';
 import { registerWebApp } from './web.ts';
 
 // Builds the Fastify app without starting it. server.ts starts it;
 // tests call buildApp() and use app.inject() instead of a real port.
-export function buildApp(config: Config) {
+export function buildApp(config: Config, keys: JWTVerifyGetKey = googleKeys) {
   const app = Fastify({
     logger:
       config.NODE_ENV === 'test'
@@ -15,6 +18,19 @@ export function buildApp(config: Config) {
             level: config.LOG_LEVEL,
             transport: config.NODE_ENV === 'development' ? { target: 'pino-pretty' } : undefined,
           },
+    trustProxy: config.NODE_ENV === 'production',
+  });
+
+  // Details of a server error (SQL, values) go to our log, never to the browser.
+  app.setErrorHandler<FastifyError>((error, request, reply) => {
+    const status = error.statusCode ?? 500;
+    if (status < 500) {
+      return reply.code(status).send({ error: { code: 'BAD_REQUEST', message: error.message } });
+    }
+    request.log.error({ err: error.cause ?? error }, 'request failed');
+    return reply
+      .code(500)
+      .send({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong' } });
   });
 
   const pool = config.DATABASE_URL ? createPool(config.DATABASE_URL) : undefined;
@@ -43,6 +59,9 @@ export function buildApp(config: Config) {
       return { status: 'ok', db: 'error' };
     }
   });
+
+  const db = pool ? createDb(pool) : undefined;
+  app.register(authRoutes, { config, db, keys });
 
   // Set only in the Docker image. In development Vite serves the web app.
   if (config.WEB_DIST_DIR) {

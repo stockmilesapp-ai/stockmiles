@@ -2,16 +2,15 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { createPool } from './client.ts';
+import { createPool, isLocalDatabase } from './client.ts';
 
 const MIGRATIONS_FOLDER = fileURLToPath(new URL('../../drizzle', import.meta.url));
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 
 // Migrations run only against the local Docker database. A hosted database needs
 // MIGRATE_ALLOW_HOST set to its exact host name, which only Veera does, on purpose.
 export function assertMigrationAllowed(databaseUrl: string, allowHost?: string): void {
   const host = new URL(databaseUrl).hostname;
-  if (LOCAL_HOSTS.has(host) || host === allowHost) return;
+  if (isLocalDatabase(databaseUrl) || host === allowHost) return;
   throw new Error(
     `Refusing to migrate "${host}": only local databases are allowed. ` +
       `To migrate this hosted database on purpose, set MIGRATE_ALLOW_HOST=${host}.`,
