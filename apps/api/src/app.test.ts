@@ -67,4 +67,13 @@ describe('loadConfig', () => {
   it('rejects a DATABASE_URL that is not a URL', () => {
     expect(() => loadConfig({ DATABASE_URL: 'not a url' })).toThrow(/DATABASE_URL/);
   });
+
+  it('accepts a Google client ID', () => {
+    const id = '123-abc.apps.googleusercontent.com';
+    expect(loadConfig({ GOOGLE_CLIENT_ID: id }).GOOGLE_CLIENT_ID).toBe(id);
+  });
+
+  it('rejects a GOOGLE_CLIENT_ID that is not a Google client ID', () => {
+    expect(() => loadConfig({ GOOGLE_CLIENT_ID: 'abc' })).toThrow(/GOOGLE_CLIENT_ID/);
+  });
 });

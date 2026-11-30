@@ -8,6 +8,8 @@ const envSchema = z.object({
   // Postgres connection string. Optional until the hosted database exists;
   // without it /api/health reports db: "not_configured".
   DATABASE_URL: z.url().optional(),
+  // Public OAuth client ID for Google sign-in (not a secret). Optional until login ships.
+  GOOGLE_CLIENT_ID: z.string().endsWith('.apps.googleusercontent.com').optional(),
   // Absolute path of the built web app (apps/web/dist). Empty in development.
   WEB_DIST_DIR: z.string().min(1).optional(),
 });
