@@ -28,10 +28,24 @@ export function HomePage() {
         <span className="text-secondary">Miles</span>
       </h1>
       <p className="text-muted-foreground">Retail POS &amp; Inventory</p>
+      <p className="max-w-md text-center">
+        StockMiles helps retail businesses manage purchase trips, inventory, stores and billing in
+        one app. Staff sign in with Google; we use your name, email and picture to sign you in and
+        identify you. See our Privacy Policy.
+      </p>
       <div className="text-center text-sm">
         <p className={apiStatus === 'error' ? 'text-danger' : 'text-success'}>API: {apiStatus}</p>
         <p className={dbStatus === 'ok' ? 'text-success' : 'text-danger'}>Database: {dbStatus}</p>
       </div>
+      {/* Plain links: these are static pages in public/, not React Router routes. */}
+      <footer className="flex gap-4 text-sm text-muted-foreground">
+        <a href="/privacy.html" className="underline">
+          Privacy Policy
+        </a>
+        <a href="/terms.html" className="underline">
+          Terms of Service
+        </a>
+      </footer>
     </main>
   );
 }

@@ -1,0 +1,29 @@
+/* Shared by privacy.html and terms.html. Colors match src/index.css. */
+body {
+  margin: 0;
+  background: #f8fafc;
+  color: #0f172a;
+  font:
+    16px / 1.6 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+h2 {
+  margin-top: 2rem;
+  font-size: 1.2rem;
+}
+a {
+  color: #047857;
+}
+.date {
+  color: #64748b;
+}
