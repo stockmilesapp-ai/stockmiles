@@ -78,6 +78,7 @@ pnpm db:up             # Docker Postgres: stockmiles_dev, stockmiles_test
 | `pnpm db:up` / `pnpm db:down`             | Local Postgres start / stop (data volume లో ఉంటుంది)                                                         |
 | `pnpm db:generate`                        | `apps/api/src/db/schema/` నుంచి `apps/api/drizzle/*.sql` migration తయారు (DB ని తాకదు)                         |
 | `pnpm db:migrate`                         | `.env` లోని `DATABASE_URL` కి migrations apply. Local మాత్రమే; hosted కి `MIGRATE_ALLOW_HOST=<host>` (Veera మాత్రమే) |
+| `pnpm db:seed`                            | తప్పనిసరి rows (platform admin) కలుపుతుంది; ఎన్నిసార్లు నడిపినా సరే. Local మాత్రమే (migrate లాంటి guard)                    |
 | `pnpm --filter @stockmiles/api <script>`  | ఒకే app లో script                                                                                            |
 
 ## 4. Ports, env

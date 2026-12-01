@@ -10,6 +10,7 @@ import type { JWTVerifyGetKey } from 'jose';
 import type { Config } from '../config.ts';
 import type { Db } from '../db/client.ts';
 import { verifyGoogleToken } from './google.ts';
+import { linkPlatformStaff } from './platformStaff.ts';
 import {
   createSession,
   findSessionUser,
@@ -60,8 +61,9 @@ export async function authRoutes(app: FastifyInstance, { config, db, keys }: Aut
     const profile = await verifyGoogleToken(body.data.credential, clientId, keys).catch(() => null);
     if (!profile) return sendError(reply, 401, 'INVALID_GOOGLE_TOKEN', 'Google sign-in failed');
 
-    const user = await saveGoogleUser(db, profile);
-    if (!user) return sendError(reply, 403, 'USER_SUSPENDED', 'This account is suspended');
+    const saved = await saveGoogleUser(db, profile);
+    if (!saved) return sendError(reply, 403, 'USER_SUSPENDED', 'This account is suspended');
+    const user = await linkPlatformStaff(db, saved);
 
     const session = await createSession(db, {
       userId: user.id,

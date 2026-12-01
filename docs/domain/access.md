@@ -79,7 +79,7 @@
 
 ### `platform_staff`
 
-`user_id` (PK → `users.id`), `role` (`platform_admin` / `platform_support`), `created_at`. మొదటి `platform_admin` (Veera) ని script తో మాత్రమే; app లో ఆ button ఉండదు.
+`id`, `email` (unique, lowercase), `name`, `role` (`platform_admin` / `platform_support`), `user_id` (unique, → `users.id`; మొదటి Google login వరకు null), `created_at`. Rows **seed తో మాత్రమే** (`apps/api/src/db/seedData.ts`, `pnpm db:seed`); app లో ఆ button ఉండదు. మొదటి `platform_admin`: `stockmiles.app@gmail.com`. మొదటి Google login లో (email verify అయ్యాక) `user_id` నిండుతుంది, user `active` అవుతాడు; ఆ తర్వాత email కాదు, `user_id` మాత్రమే లెక్క.
 
 ### `memberships`
 

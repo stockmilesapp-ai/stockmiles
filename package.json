@@ -15,7 +15,8 @@
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:generate": "pnpm --filter @stockmiles/api db:generate",
-    "db:migrate": "pnpm --filter @stockmiles/api db:migrate"
+    "db:migrate": "pnpm --filter @stockmiles/api db:migrate",
+    "db:seed": "pnpm --filter @stockmiles/api db:seed"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
