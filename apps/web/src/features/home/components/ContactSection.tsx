@@ -35,7 +35,7 @@ export function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className="relative z-10 bg-milestone px-5 py-16 text-foreground sm:px-10 lg:px-16 lg:py-20"
+      className="relative z-10 bg-highlight px-5 py-16 text-foreground sm:px-10 lg:px-16 lg:py-20"
     >
       <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1fr_minmax(0,42%)] lg:items-center lg:gap-16 xl:gap-24">
         <div className="mx-auto w-full max-w-2xl lg:mx-0">
@@ -124,7 +124,7 @@ export function ContactSection() {
             src={poster}
             alt=""
             width={740}
-            height={1144}
+            height={1004}
             className="mx-auto h-auto w-full max-w-xl lg:max-w-none"
           />
           <ul className="sr-only">

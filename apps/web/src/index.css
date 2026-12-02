@@ -14,10 +14,34 @@
   --color-secondary-foreground: #ffffff;
   --color-surface: #ffffff;
   --color-background: #f8fafc;
-  --color-foreground: #0f172a;
+  --color-foreground: #171717; /* every text on a light background */
   --color-muted-foreground: #64748b;
   --color-success: #16a34a;
   --color-danger: #dc2626;
   --color-warning: #facc15;
-  --color-milestone: #facc15; /* the yellow top of an Indian milestone */
+
+  /* Home page: white, then yellow, then white. All text is foreground. */
+  --color-highlight: #fff21a; /* contact section, main button, marker */
+  --color-accent: #a66bff; /* drawings and thick marks only: too faint for text on white */
+}
+
+/* Page scroll bar in the text colour. Tailwind has no scroll bar utilities, so plain CSS. */
+@layer base {
+  html {
+    scrollbar-color: var(--color-foreground) transparent;
+  }
+
+  /* Older Safari does not know scrollbar-color. */
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--color-foreground);
+      border: 3px solid transparent;
+      border-radius: 9999px;
+      background-clip: content-box;
+    }
+  }
 }
