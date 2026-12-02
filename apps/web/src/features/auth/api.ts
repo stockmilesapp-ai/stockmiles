@@ -11,13 +11,24 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path: string, init?: RequestInit): Promise<Response> {
+let sessionEnded = () => {};
+
+// The auth store passes its handler here. Any request that finds the session gone
+// (logged out elsewhere, expired, suspended) then signs the whole app out at once.
+export function onSessionEnded(handler: () => void): void {
+  sessionEnded = handler;
+}
+
+// Every call to our API goes through here, so features get the 401 handling for free.
+export async function request(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(path, init).catch(() => {
     throw new ApiError('NETWORK');
   });
   if (response.ok) return response;
   const body = await response.json().catch(() => null);
-  throw new ApiError(body?.error?.code ?? 'INTERNAL_ERROR');
+  const code: string = body?.error?.code ?? 'INTERNAL_ERROR';
+  if (code === 'NOT_SIGNED_IN') sessionEnded();
+  throw new ApiError(code);
 }
 
 // null: nobody is signed in on this device.

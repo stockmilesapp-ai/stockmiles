@@ -1,7 +1,9 @@
+import cookie from '@fastify/cookie';
 import type { HealthResponse } from '@stockmiles/shared';
 import Fastify, { type FastifyError } from 'fastify';
 import type { JWTVerifyGetKey } from 'jose';
 import { googleKeys } from './auth/google.ts';
+import { registerAuthGuard } from './auth/guard.ts';
 import { authRoutes } from './auth/routes.ts';
 import type { Config } from './config.ts';
 import { createDb, createPool } from './db/client.ts';
@@ -42,6 +44,11 @@ export function buildApp(config: Config, keys: JWTVerifyGetKey = googleKeys) {
     await pool?.end();
   });
 
+  const db = pool ? createDb(pool) : undefined;
+  // Every /api route needs a signed-in user unless guard.ts lists it as public.
+  app.register(cookie);
+  app.after(() => registerAuthGuard(app, db));
+
   // Liveness: "the server process is up". Never touches the database, so the
   // hosting platform's health check neither restarts the app during a database
   // outage nor hammers the database with login attempts (Render checks every few seconds).
@@ -60,7 +67,6 @@ export function buildApp(config: Config, keys: JWTVerifyGetKey = googleKeys) {
     }
   });
 
-  const db = pool ? createDb(pool) : undefined;
   app.register(authRoutes, { config, db, keys });
 
   // Set only in the Docker image. In development Vite serves the web app.

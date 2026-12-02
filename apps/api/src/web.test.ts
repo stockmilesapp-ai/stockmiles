@@ -43,12 +43,17 @@ describe('serving the web app', () => {
     expect(sw.headers['cache-control']).toBe('no-cache');
   });
 
-  it('returns JSON 404 for unknown API routes and missing files', async () => {
-    const api = await app.inject({ url: '/api/nothing' });
-    expect(api.statusCode).toBe(404);
-    expect(api.json()).toEqual({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+  it('returns JSON 404 for missing files', async () => {
     const file = await app.inject({ url: '/missing.png' });
     expect(file.statusCode).toBe(404);
+    expect(file.json()).toEqual({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+  });
+
+  it('never serves index.html for an unknown API route', async () => {
+    // The auth guard answers first (guard.test.ts); here no database is configured.
+    const api = await app.inject({ url: '/api/nothing' });
+    expect(api.statusCode).toBe(503);
+    expect(api.body).not.toContain('app');
   });
 
   it('still answers the API', async () => {

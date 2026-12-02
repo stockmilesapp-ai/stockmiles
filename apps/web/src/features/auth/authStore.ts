@@ -1,5 +1,12 @@
 import { create } from 'zustand';
-import { errorMessage, fetchMe, signInWithGoogle, signOut, type User } from './api.ts';
+import {
+  errorMessage,
+  fetchMe,
+  onSessionEnded,
+  signInWithGoogle,
+  signOut,
+  type User,
+} from './api.ts';
 
 export type Auth =
   | { status: 'checking' }
@@ -38,3 +45,6 @@ export const useAuthStore = create<AuthStore>((set) => ({
     set({ auth: { status: 'signedOut' } });
   },
 }));
+
+// Any API answer "not signed in" means this device's session is gone: show the login page.
+onSessionEnded(() => useAuthStore.setState({ auth: { status: 'signedOut' } }));

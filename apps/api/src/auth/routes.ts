@@ -1,4 +1,3 @@
-import cookie from '@fastify/cookie';
 import {
   type AuthConfigResponse,
   googleLoginRequest,
@@ -10,14 +9,9 @@ import type { JWTVerifyGetKey } from 'jose';
 import type { Config } from '../config.ts';
 import type { Db } from '../db/client.ts';
 import { verifyGoogleToken } from './google.ts';
+import { requireUser } from './guard.ts';
 import { linkPlatformStaff } from './platformStaff.ts';
-import {
-  createSession,
-  findSessionUser,
-  renewSession,
-  revokeSession,
-  SESSION_COOKIE,
-} from './sessions.ts';
+import { createSession, renewSession, revokeSession, SESSION_COOKIE } from './sessions.ts';
 import { saveGoogleUser } from './users.ts';
 
 type AuthOptions = {
@@ -32,8 +26,6 @@ function sendError(reply: FastifyReply, status: number, code: string, message: s
 }
 
 export async function authRoutes(app: FastifyInstance, { config, db, keys }: AuthOptions) {
-  await app.register(cookie);
-
   function setSessionCookie(reply: FastifyReply, token: string, expiresAt: Date) {
     reply.setCookie(SESSION_COOKIE, token, {
       path: '/',
@@ -76,16 +68,15 @@ export async function authRoutes(app: FastifyInstance, { config, db, keys }: Aut
   });
 
   // Who is signed in on this device? The app calls this every time it opens.
+  // The guard (guard.ts) has already refused requests without a valid session.
   app.get('/api/me', async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
-    if (!db) return sendError(reply, 503, 'SIGN_IN_UNAVAILABLE', 'Sign-in is not available');
-
+    const user = requireUser(request);
     const token = request.cookies[SESSION_COOKIE];
-    const user = token ? await findSessionUser(db, token) : null;
-    if (!token || !user) return sendError(reply, 401, 'NOT_SIGNED_IN', 'Please sign in');
-
-    const expiresAt = await renewSession(db, token);
-    if (expiresAt) setSessionCookie(reply, token, expiresAt);
+    if (db && token) {
+      const expiresAt = await renewSession(db, token);
+      if (expiresAt) setSessionCookie(reply, token, expiresAt);
+    }
 
     const me: MeResponse = meResponse.parse({ user });
     return me;

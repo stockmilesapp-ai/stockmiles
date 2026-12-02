@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { User } from './api.ts';
+import { request, type User } from './api.ts';
 import { useAuthStore } from './authStore.ts';
 
 const user: User = {
@@ -85,6 +85,31 @@ describe('signOut', () => {
   it('when the server did not hear it, does not pretend to be signed out', async () => {
     goOffline();
     await expect(store().signOut()).rejects.toMatchObject({ code: 'NETWORK' });
+    expect(store().auth).toEqual({ status: 'signedIn', user });
+  });
+});
+
+describe('when the session ends while the app is open', () => {
+  beforeEach(() => useAuthStore.setState({ auth: { status: 'signedIn', user } }));
+
+  it('any API call answered "not signed in" signs the app out', async () => {
+    answer(401, { error: { code: 'NOT_SIGNED_IN', message: 'x' } });
+    await expect(request('/api/stores')).rejects.toMatchObject({ code: 'NOT_SIGNED_IN' });
+    expect(store().auth).toEqual({ status: 'signedOut' });
+  });
+
+  it.each([
+    ['another error', 403, { error: { code: 'FORBIDDEN', message: 'x' } }],
+    ['a server error', 500, undefined],
+  ])('%s keeps the user signed in', async (_case, status, body) => {
+    answer(status, body);
+    await expect(request('/api/stores')).rejects.toThrow();
+    expect(store().auth).toEqual({ status: 'signedIn', user });
+  });
+
+  it('no connection keeps the user signed in', async () => {
+    goOffline();
+    await expect(request('/api/stores')).rejects.toMatchObject({ code: 'NETWORK' });
     expect(store().auth).toEqual({ status: 'signedIn', user });
   });
 });
