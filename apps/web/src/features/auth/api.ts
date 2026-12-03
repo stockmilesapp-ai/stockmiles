@@ -26,7 +26,10 @@ export async function request(path: string, init?: RequestInit): Promise<Respons
   });
   if (response.ok) return response;
   const body = await response.json().catch(() => null);
-  const code: string = body?.error?.code ?? 'INTERNAL_ERROR';
+  // 502-504 without our error code: a proxy answered because our server could not (asleep,
+  // deploying). For the app that is the same as no connection.
+  const unreachable = response.status >= 502 && response.status <= 504;
+  const code: string = body?.error?.code ?? (unreachable ? 'NETWORK' : 'INTERNAL_ERROR');
   if (code === 'NOT_SIGNED_IN') sessionEnded();
   throw new ApiError(code);
 }

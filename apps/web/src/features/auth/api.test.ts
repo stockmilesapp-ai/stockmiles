@@ -67,8 +67,13 @@ describe('signInWithGoogle', () => {
   });
 
   it('survives an error page that is not JSON', async () => {
-    vi.stubGlobal('fetch', async () => new Response('<html>', { status: 502 }));
+    vi.stubGlobal('fetch', async () => new Response('<html>', { status: 500 }));
     await expect(signInWithGoogle('t')).rejects.toMatchObject({ code: 'INTERNAL_ERROR' });
+  });
+
+  it.each([502, 503, 504])('treats a %i page from a proxy as no connection', async (status) => {
+    vi.stubGlobal('fetch', async () => new Response('<html>', { status }));
+    await expect(signInWithGoogle('t')).rejects.toMatchObject({ code: 'NETWORK' });
   });
 });
 

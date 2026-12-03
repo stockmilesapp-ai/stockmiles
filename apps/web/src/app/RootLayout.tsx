@@ -6,9 +6,11 @@ import { AppStatusBar } from '@/shared/components/AppStatusBar.tsx';
 export function RootLayout() {
   const load = useAuthStore((store) => store.load);
 
-  // Once, when the app opens: who is signed in?
+  // When the app opens, and again each time the connection comes back: who is signed in?
   useEffect(() => {
     load();
+    window.addEventListener('online', load);
+    return () => window.removeEventListener('online', load);
   }, [load]);
 
   return (
